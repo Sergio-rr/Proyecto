@@ -41,7 +41,6 @@ public class MenuPrincipal extends javax.swing.JFrame {
         }
     }
     
-    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -110,7 +109,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.Integer.class, java.lang.Double.class, java.lang.String.class
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.Integer.class, java.lang.String.class, java.lang.String.class
             };
             boolean[] canEdit = new boolean [] {
                 false, false, false, false, false, false
@@ -132,6 +131,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
         jScrollPane2.setViewportView(jTable1);
 
         jButton4.setText("MOVIMIENTOS / ALERTAS DE STOCK");
+        jButton4.addActionListener(this::jButton4ActionPerformed);
 
         btnBuscar.setText("BUSCAR");
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
@@ -349,7 +349,6 @@ public class MenuPrincipal extends javax.swing.JFrame {
         }catch (NumberFormatException e){
             JOptionPane.showMessageDialog(this, "Ingrese un código numérico válido.");
         }
-        
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
@@ -370,6 +369,19 @@ public class MenuPrincipal extends javax.swing.JFrame {
             }
         }
     }//GEN-LAST:event_btnEliminarActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+
+        MenuMovimientos menuMov = new MenuMovimientos(this, true);
+        menuMov.setInventario(this.inventario);
+        int fila = jTable1.getSelectedRow();
+        if (fila != -1) {
+            menuMov.setCodigoInicial((Integer) jTable1.getValueAt(fila, 0));
+        }    
+        menuMov.setVisible(true);// Mostrar la ventana
+        OrdenarTabla(1);// Actualizar la tabla principal al cerrar
+        rbCodigo.setSelected(true);
+    }//GEN-LAST:event_jButton4ActionPerformed
 
     /**
      * @param args the command line arguments
