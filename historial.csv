@@ -9,3 +9,39 @@
 11/11/2026;MODIFICAR;NOMBRE;111;ModuloAWS;sss;ModuloAWS;Cambio de nombre del componente
 11/11/2026;MODIFICAR;CANTIDAD;111;ModuloAWS;8;81;Ajuste directo de stock
 11/11/2026;MODIFICAR;CATEGORIA;111;ModuloAWS;optoeletrónicos;Componentes Pasivos;Reclasificación de categoría
+2026-11-27;ENTRADA;CANTIDAD;110;Modulo Bluetooth HC-05;5;7;Ingreso de 2 unidades
+2026-11-27;ENTRADA;CANTIDAD;105;Modulo Display OLED 0.96 I2C;3;7;Ingreso de 4 unidades
+2026-11-27;ENTRADA;CANTIDAD;102;Sensor Ultrasonico HC-SR04;4;7;Ingreso de 3 unidades
+2026-11-27;ENTRADA;CANTIDAD;109;Modulo Display LCD 16x2;5;7;Ingreso de 2 unidades
+2026-11-27;SALIDA;CANTIDAD;109;Modulo Display LCD 16x2;7;1;Despacho de 6 unidades
+2026-11-27;ENTRADA;CANTIDAD;101;Placa de Desarrollo ESP32;15;18;Ingreso de 3 unidades
+2026-11-27;SALIDA;CANTIDAD;101;Placa de Desarrollo ESP32;18;3;Despacho de 15 unidades
+2026-11-27;ENTRADA;CANTIDAD;101;Placa de Desarrollo ESP32;3;8;Ingreso de 5 unidades
+2026-11-27;ENTRADA;CANTIDAD;109;Modulo Display LCD 16x2;1;6;Ingreso de 5 unidades
+2026-11-27;SALIDA;CANTIDAD;109;Modulo Display LCD 16x2;6;1;Despacho de 5 unidades
+2026-11-27;ENTRADA;CANTIDAD;109;Modulo Display LCD 16x2;1;8;Ingreso de 7 unidades
+2026-11-27;SALIDA;CANTIDAD;101;Placa de Desarrollo ESP32;8;5;Despacho de 3 unidades
+2026-11-27;ENTRADA;CANTIDAD;101;Placa de Desarrollo ESP32;5;6;Ingreso de 1 unidades
+2026-11-27;SALIDA;CANTIDAD;101;Placa de Desarrollo ESP32;6;1;Despacho de 5 unidades
+2026-11-27;SALIDA;CANTIDAD;109;Modulo Display LCD 16x2;8;4;Despacho de 4 unidades
+2026-11-27;SALIDA;CANTIDAD;107;Modulo Wifi ESP8266;12;6;Despacho de 6 unidades
+2026-11-27;SALIDA;CANTIDAD;107;Modulo Wifi ESP8266;6;4;Despacho de 2 unidades
+2026-11-27;ENTRADA;CANTIDAD;101;Placa de Desarrollo ESP32;1;12;Ingreso de 11 unidades
+2026-11-27;SALIDA;CANTIDAD;101;Placa de Desarrollo ESP32;12;2;Despacho de 10 unidades
+2026-11-27;SALIDA;CANTIDAD;108;Modulo Rele 5V 2 Canales;20;5;Despacho de 15 unidades
+2026-11-27;ENTRADA;CANTIDAD;101;Placa de Desarrollo ESP32;2;7;Ingreso de 5 unidades
+2026-11-27;SALIDA;CANTIDAD;101;Placa de Desarrollo ESP32;7;4;Despacho de 3 unidades
+2026-11-28;SALIDA;CANTIDAD;102;Sensor Ultrasonico HC-SR04;7;5;Despacho de 2 unidades
+2026-11-28;ENTRADA;CANTIDAD;102;Sensor Ultrasonico HC-SR04;5;7;Ingreso de 2 unidades
+2026-11-28;SALIDA;CANTIDAD;102;Sensor Ultrasonico HC-SR04;7;4;Despacho de 3 unidades
+2026-11-28;ENTRADA;CANTIDAD;102;Sensor Ultrasonico HC-SR04;4;6;Ingreso de 2 unidades
+2026-11-28;INSERTAR;N/A;112;sssjjj;N/A;3;Registro inicial de producto
+2026-11-28;MODIFICAR;PRECIO;112;sssjjj;3.0;3.99;Actualizacion de precio
+2026-11-28;ELIMINAR;N/A;112;sssjjj;3;0;Producto eliminado del sistema
+2026-11-28;INSERTAR;N/A;112;dsa;N/A;6;Registro inicial de producto
+2026-11-28;ELIMINAR;N/A;112;dsa;6;0;Producto eliminado del sistema
+2026-11-28;SALIDA;CANTIDAD;110;Modulo Bluetooth HC-05;7;4;Despacho de 3 unidades
+2026-11-28;ENTRADA;CANTIDAD;110;Modulo Bluetooth HC-05;4;5;Ingreso de 1 unidades
+2026-11-28;ENTRADA;CANTIDAD;110;Modulo Bluetooth HC-05;5;8;Ingreso de 3 unidades
+2026-11-28;ENTRADA;CANTIDAD;101;Placa de Desarrollo ESP32;4;6;Ingreso de 2 unidades
+2026-11-28;SALIDA;CANTIDAD;101;Placa de Desarrollo ESP32;6;4;Despacho de 2 unidades

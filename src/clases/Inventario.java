@@ -2,7 +2,6 @@ package clases;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Scanner;
 
 public class Inventario {
 
@@ -51,7 +50,7 @@ public class Inventario {
             c.getNombre(),
             c.getCategoria(),
             c.getCantidad(),
-            c.getPrecio(),
+            String.format("S/. %.2f", c.getPrecio()),
             fechaFormateada
         };
     }
@@ -185,14 +184,10 @@ public class Inventario {
     }
 
     public void eliminar(Componentes c){
-        if (c != null) {
-            componentes.remove(c);
-            GestorArchivos.guardarEnArchivo(this); // <-- AUTO-GUARDADO
-            GestorArchivos.registrarHistorial("ELIMINAR", "N/A", c.getCodigo(), c.getNombre(), String.valueOf(c.getCantidad()), "0", "Producto eliminado del sistema");
-            System.out.println("Componente eliminado correctamente.");
-        } else {
-            System.out.println("No se encontró un componente con ese código.");
-        }
+        componentes.remove(c);
+        GestorArchivos.guardarEnArchivo(this); // <-- AUTO-GUARDADO
+        GestorArchivos.registrarHistorial("ELIMINAR", "N/A", c.getCodigo(), c.getNombre(), String.valueOf(c.getCantidad()), "0", "Producto eliminado del sistema");
+
     }
 
     public boolean BuscarCat(String cate) {//Verifica si existe o no la categoria ingresada

@@ -210,7 +210,7 @@
                 <Column editable="false" title="Nombre" type="java.lang.String"/>
                 <Column editable="false" title="Categoria" type="java.lang.String"/>
                 <Column editable="false" title="Cantidad" type="java.lang.Integer"/>
-                <Column editable="false" title="Precio" type="java.lang.Double"/>
+                <Column editable="false" title="Precio" type="java.lang.String"/>
                 <Column editable="false" title="Fecha" type="java.lang.String"/>
               </Table>
             </Property>
