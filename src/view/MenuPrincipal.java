@@ -319,34 +319,40 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnSalirActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        // TODO add your handling code here:
-        try{
-            DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) jTable1.getModel();//Se obtiene el modelo de la tabla
-            modelo.setRowCount(0);//Se limpia las filas viejas
-        
-            if (txtBuscar.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese un dato para buscar.");
+        String texto = txtBuscar.getText().trim();
+        if (texto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese un dato para buscar.");
+            return;
+        }
+
+        try {
+            ArrayList<Componentes> resultados = new ArrayList<>();
+
+            if (rbBCodigo.isSelected()) {
+                Componentes c = inventario.buscar(Integer.parseInt(texto));
+                if (c != null) {
+                    resultados.add(c);
+                }
+            } else if (rbBNombre.isSelected()) {
+                Componentes c = inventario.buscar(texto);
+                if (c != null) {
+                    resultados.add(c);
+                }
+            } else if (rbBCategoria.isSelected()) {
+                resultados.addAll(inventario.buscarPorCategoria(texto));
+            }
+
+            if (resultados.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No se encontraron componentes.");
                 return;
             }
-            
-            Componentes c = null;
-        
-            if (rbBCodigo.isSelected()){c = inventario.buscar(Integer.parseInt(txtBuscar.getText()));}
 
-            else if (rbBNombre.isSelected()){c = inventario.buscar(txtBuscar.getText());}
-
-            else if (rbBCategoria.isSelected()){
-                ArrayList<Componentes> encontrados = inventario.buscarPorCategoria(txtBuscar.getText());
-
-                for (Componentes comp : encontrados) {
-                    modelo.addRow(inventario.info(comp));
-                }
+            DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) jTable1.getModel();
+            modelo.setRowCount(0);
+            for (Componentes comp : resultados) {
+                modelo.addRow(inventario.info(comp));
             }
-            if (c != null){modelo.addRow(inventario.info(c));
-            }
-            if (modelo.getRowCount() == 0) {JOptionPane.showMessageDialog(this, "No se encontraron componentes.");}  
-            
-        }catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Ingrese un código numérico válido.");
         }
     }//GEN-LAST:event_btnBuscarActionPerformed

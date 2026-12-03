@@ -37,11 +37,13 @@ public class Inventario {
         if (!Double.isFinite(precio) || precio <= 0) {throw new IllegalArgumentException("El precio debe ser un valor mayor que 0.");}
         if (nom == null || nom.trim().isEmpty()) {throw new IllegalArgumentException("El nombre del componente no puede estar vacío.");}
         nom = nom.trim();
+        if (nom.contains(";")) {throw new IllegalArgumentException("El nombre del componente no puede contener el carácter ';'.");}
         if (buscar(cod) != null) {throw new IllegalArgumentException("Ya existe un componente registrado con el código: " + cod);}
         if (buscar(nom) != null) {throw new IllegalArgumentException("Ya existe un componente registrado con el nombre: '" + nom + "'");}
         if (nom.matches("^\\d+$")) {throw new IllegalArgumentException("El nombre no puede estar compuesto unicamente por números.");}
         if (cat == null || cat.trim().isEmpty()) {throw new IllegalArgumentException("La categoría no puede estar vacía.");}
         cat = cat.trim();
+        if (cat.contains(";")) {throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");}
 
         String catFinal;
         if (esNuevaCategoria) {
@@ -106,11 +108,11 @@ public class Inventario {
     }
 
     public void OrdenarNom(){
-        Collections.sort(componentes, (c1, c2) -> c1.getNombre().compareTo(c2.getNombre()));//RF-23
+        Collections.sort(componentes, (c1, c2) -> c1.getNombre().compareToIgnoreCase(c2.getNombre()));//RF-23
     }
 
     public void OrdenarCat(){
-        Collections.sort(componentes, (c1, c2) -> c1.getCategoria().compareTo(c2.getCategoria()));//RF-24
+        Collections.sort(componentes, (c1, c2) -> c1.getCategoria().compareToIgnoreCase(c2.getCategoria()));//RF-24
     }
 
     public void OrdenarStock(){
@@ -165,6 +167,7 @@ public class Inventario {
         if (c == null) {throw new IllegalArgumentException("No se encontró un componente con el código: " + codigo);}
         if (nombre == null || nombre.trim().isEmpty()) {throw new IllegalArgumentException("El nombre del componente no puede estar vacío.");}
         nombre = nombre.trim();
+        if (nombre.contains(";")) {throw new IllegalArgumentException("El nombre del componente no puede contener el carácter ';'.");}
         if (nombre.matches("^\\d+$")) {throw new IllegalArgumentException("El nombre no puede estar compuesto unicamente por números.");}
         Componentes otro = buscar(nombre);
         if (otro != null && otro != c) {throw new IllegalArgumentException("Ya existe un componente registrado con el nombre: '" + nombre + "'");}
@@ -172,6 +175,7 @@ public class Inventario {
         if (!Double.isFinite(precio) || precio <= 0) {throw new IllegalArgumentException("El precio debe ser un valor mayor que 0.");}
         if (categoria == null || categoria.trim().isEmpty()) {throw new IllegalArgumentException("La categoría no puede estar vacía.");}
         categoria = categoria.trim();
+        if (categoria.contains(";")) {throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");}
 
         String catFinal;
         if (esNuevaCategoria) {
@@ -227,8 +231,12 @@ public class Inventario {
     }
 
     public boolean BuscarCat(String cate) {//Verifica si existe o no la categoria ingresada
+        if (cate == null) {
+            return false;
+        }
+        String catBuscada = cate.trim();
         for (String ca : categorias) {
-            if (ca.equalsIgnoreCase(cate)) {
+            if (ca.equalsIgnoreCase(catBuscada)) {
                 return true;
             }      
         }
@@ -236,14 +244,17 @@ public class Inventario {
     }
     public void NueCat(String nueCat) { // Añade una nueva categoria
         if (nueCat == null || nueCat.trim().isEmpty()) {
-        throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío.");
+            throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío.");
         }
-    
+        nueCat = nueCat.trim();
+        if (nueCat.contains(";")) {
+            throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");
+        }
         // Usamos tu propio método BuscarCat para evitar duplicados
         if (BuscarCat(nueCat)) {
             throw new IllegalArgumentException("La categoría '" + nueCat + "' ya existe.");
         }
-        categorias.add(nueCat.trim()); 
+        categorias.add(nueCat); 
         GestorArchivos.guardarCat(this);
     }
 
@@ -333,9 +344,12 @@ public class Inventario {
     }
 
     // Registrar salida de stock (- Venta / Despacho)
-    // Retorna -2 si la salida supera el stock actual, o el nuevo stock
+    // Retorna -1 si el componente no existe, -2 si la salida supera el stock actual, o el nuevo stock
     public int registrarSalida(int codigo, int cantidadSalida) {
         Componentes c = buscar(codigo);
+        if (c == null) {
+            return -1; // Componente no encontrado
+        }
 
         if (cantidadSalida > c.getCantidad()) {
             return -2; // Stock insuficiente
@@ -364,31 +378,7 @@ public class Inventario {
         return c.getCantidad(); // Retorna el nuevo stock
     }
 
-    // Generar reporte de componentes en estado crítico (Stock <= 5)
-    public void reporteStockMinimo() {
-        System.out.println("**************************************************");
-        System.out.println("       REPORTE DE COMPONENTES CON STOCK MÍNIMO    ");
-        System.out.println("**************************************************");
-        
-        int contador = 0;
-        for (Componentes c : componentes) {
-            if (c.getCantidad() <= 5) {
-                System.out.println("Código: " + c.getCodigo() + " | Componente: " + c.getNombre() + " | Stock Actual: " + c.getCantidad());
-                contador++;
-            }
-        }
-        
-        if (contador == 0) {
-            System.out.println(" No hay componentes con stock crítico (≤ 5 unidades).");
-        } else {
-            System.out.println("--------------------------------------------------");
-            System.out.println("Total de productos en estado crítico: " + contador);
-        }
-        System.out.println("**************************************************");
-    }
-
-    // Método getter para permitir al GestorArchivos acceder a la lista
-        // ===================== ALERTAS DE STOCK Y MOVIMIENTOS (GUI) =====================
+    // ===================== ALERTAS DE STOCK Y MOVIMIENTOS (GUI) =====================
     public static final int STOCK_CRITICO = 5; // Umbral de stock crítico (<= 5 unidades)
 
     public boolean esStockCritico(Componentes c) {
