@@ -247,6 +247,62 @@ public class Inventario {
         GestorArchivos.guardarCat(this);
     }
 
+    public ArrayList<Object[]> listarPorCategoria(String categoria) {
+        ArrayList<Object[]> filas = new ArrayList<>();
+        for (Componentes c : buscarPorCategoria(categoria)) {
+            filas.add(info(c));
+        }
+        return filas;
+    }
+
+    // Elimina una categoría del catálogo. Si eliminarComponentes es true, también elimina los componentes asociados.
+    // Retorna la cantidad de componentes eliminados junto con la categoría.
+    public int eliminarCategoria(String categoria, boolean eliminarComponentes) {
+        if (categoria == null || categoria.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe seleccionar una categoría válida.");
+        }
+        String catBuscada = categoria.trim();
+
+        String catRegistrada = null;
+        for (String ca : categorias) {
+            if (ca.equalsIgnoreCase(catBuscada)) {
+                catRegistrada = ca;
+                break;
+            }
+        }
+        if (catRegistrada == null) {
+            throw new IllegalArgumentException("La categoría '" + catBuscada + "' no existe.");
+        }
+        if (categorias.size() <= 1) {
+            throw new IllegalArgumentException("No se puede eliminar la última categoría del sistema.");
+        }
+
+        ArrayList<Componentes> asociados = buscarPorCategoria(catRegistrada);
+        if (!asociados.isEmpty() && !eliminarComponentes) {
+            throw new IllegalArgumentException("La categoría '" + catRegistrada + "' está siendo usada por " + asociados.size() + " componente(s).");
+        }
+
+        for (Componentes c : asociados) {
+            componentes.remove(c);
+            GestorArchivos.registrarHistorial(
+                "ELIMINAR",
+                "N/A",
+                c.getCodigo(),
+                c.getNombre(),
+                String.valueOf(c.getCantidad()),
+                "0",
+                "Producto eliminado junto con la categoría '" + catRegistrada + "'"
+            );
+        }
+        if (!asociados.isEmpty()) {
+            GestorArchivos.guardarEnArchivo(this);
+        }
+
+        categorias.remove(catRegistrada);
+        GestorArchivos.guardarCat(this);
+        return asociados.size();
+    }
+
     // Registrar entrada de stock (+ Reposición)
     public boolean registrarEntrada(int codigo, int cantidadIngreso) {
         Componentes c = buscar(codigo);

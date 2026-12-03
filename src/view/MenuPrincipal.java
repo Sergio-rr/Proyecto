@@ -352,22 +352,15 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-        // TODO add your handling code here:
+        MenuEliminar menuE = new MenuEliminar(this, true);
+        menuE.setInventario(this.inventario);
         int fila = jTable1.getSelectedRow();
-        if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un componente de la tabla para eliminarlo.", "Eliminar", JOptionPane.WARNING_MESSAGE);
-            return;
+        if (fila != -1) {
+            menuE.setCodigoInicial(Integer.parseInt(jTable1.getValueAt(fila, 0).toString()));
         }
-        int confirmar = JOptionPane.showConfirmDialog(this,"¿Está seguro de eliminar este componente?","Confirmar eliminación", JOptionPane.YES_NO_OPTION);
-        if (confirmar == JOptionPane.YES_OPTION){
-            int codigo = Integer.parseInt(jTable1.getValueAt(fila, 0).toString());
-            Componentes c = inventario.buscar(codigo);
-            if (c != null) {
-                inventario.eliminar(c);
-                OrdenarTabla(1);
-                JOptionPane.showMessageDialog(this,"Componente eliminado correctamente.");
-            }
-        }
+        menuE.setVisible(true);
+        OrdenarTabla(1);
+        rbCodigo.setSelected(true);
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
