@@ -1,0 +1,318 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
+ */
+package view;
+
+import clases.Historial;
+import clases.Inventario;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumnModel;
+
+/**
+ * Visor de solo lectura del historial de movimientos y cambios del inventario.
+ * Permite filtrar por acción, código de componente y fecha (yyyy-MM-dd).
+ */
+public class MenuHistorial extends javax.swing.JDialog {
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MenuHistorial.class.getName());
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    private Inventario inv;
+    private DefaultTableModel modelo;
+
+    /**
+     * Creates new form MenuHistorial
+     */
+    public MenuHistorial(java.awt.Frame parent, boolean modal) {
+        super(parent, modal);
+        initComponents();
+
+        setTitle("Historial de movimientos y cambios");
+        modelo = (DefaultTableModel) tablaHistorial.getModel();
+        configurarTabla();
+
+        txtCodigo.addActionListener(this::btnFiltrarActionPerformed);
+        txtFecha.addActionListener(this::btnFiltrarActionPerformed);
+
+        setMinimumSize(new java.awt.Dimension(860, 460));
+        setSize(880, 490);
+        setLocationRelativeTo(parent);
+    }
+
+    private void configurarTabla() {
+        tablaHistorial.getTableHeader().setReorderingAllowed(false);
+        TableColumnModel cols = tablaHistorial.getColumnModel();
+        int[] anchos = { 38, 84, 82, 76, 48, 165, 72, 72, 200 };
+        for (int i = 0; i < anchos.length && i < cols.getColumnCount(); i++) {
+            cols.getColumn(i).setPreferredWidth(anchos[i]);
+        }
+    }
+
+    public void setInventario(Inventario invR) {
+        this.inv = invR;
+        aplicarFiltros();
+    }
+
+    public void setCodigoInicial(int codigo) {
+        txtCodigo.setText(String.valueOf(codigo));
+        aplicarFiltros();
+    }
+
+    private void aplicarFiltros() {
+        if (inv == null) {
+            return;
+        }
+
+        String accion = cbAccion.getSelectedItem() != null ? cbAccion.getSelectedItem().toString() : "Todas";
+
+        Integer codigo = null;
+        String textoCodigo = txtCodigo.getText().trim();
+        if (!textoCodigo.isEmpty()) {
+            try {
+                int cod = Integer.parseInt(textoCodigo);
+                if (cod <= 0) {
+                    JOptionPane.showMessageDialog(this,
+                        "Ingrese un código numérico entero positivo.",
+                        "Error de validación", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                codigo = cod;
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this,
+                    "Ingrese un código numérico válido.",
+                    "Error de formato", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        LocalDate fecha = null;
+        String textoFecha = txtFecha.getText().trim();
+        if (!textoFecha.isEmpty()) {
+            try {
+                fecha = LocalDate.parse(textoFecha, FORMATO_FECHA);
+            } catch (DateTimeParseException e) {
+                JOptionPane.showMessageDialog(this,
+                    "Ingrese una fecha válida con formato yyyy-MM-dd (ejemplo: 2026-11-28).",
+                    "Error de formato", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        int total = inv.obtenerHistorial().size();
+        ArrayList<Historial> resultados = inv.filtrarHistorial(accion, codigo, fecha);
+
+        modelo.setRowCount(0);
+        for (Historial h : resultados) {
+            modelo.addRow(h.toFilaTabla());
+        }
+
+        String resumen = "Mostrando " + resultados.size() + " de " + total + " registro(s)";
+        if (codigo != null) {
+            resumen += "  |  Código: " + codigo;
+        }
+        if (!"Todas".equalsIgnoreCase(accion)) {
+            resumen += "  |  Acción: " + accion;
+        }
+        if (fecha != null) {
+            resumen += "  |  Fecha: " + fecha.format(FORMATO_FECHA);
+        }
+        lblResumen.setText(resumen);
+    }
+
+    private void limpiarFiltros() {
+        cbAccion.setSelectedIndex(0);
+        txtCodigo.setText("");
+        txtFecha.setText("");
+        aplicarFiltros();
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        panelFiltros = new javax.swing.JPanel();
+        cbAccion = new javax.swing.JComboBox<>();
+        txtCodigo = new javax.swing.JTextField();
+        txtFecha = new javax.swing.JTextField();
+        btnFiltrar = new javax.swing.JButton();
+        btnLimpiar = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tablaHistorial = new javax.swing.JTable();
+        lblResumen = new javax.swing.JLabel();
+        btnCerrar = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+        panelFiltros.setBorder(javax.swing.BorderFactory.createTitledBorder("Filtros"));
+
+        cbAccion.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todas", "INSERTAR", "MODIFICAR", "ELIMINAR", "ENTRADA", "SALIDA" }));
+        cbAccion.setBorder(javax.swing.BorderFactory.createTitledBorder("Acción"));
+
+        txtCodigo.setBorder(javax.swing.BorderFactory.createTitledBorder("Código"));
+
+        txtFecha.setBorder(javax.swing.BorderFactory.createTitledBorder("Fecha (yyyy-MM-dd)"));
+
+        btnFiltrar.setText("Filtrar");
+        btnFiltrar.addActionListener(this::btnFiltrarActionPerformed);
+
+        btnLimpiar.setText("Limpiar");
+        btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
+
+        javax.swing.GroupLayout panelFiltrosLayout = new javax.swing.GroupLayout(panelFiltros);
+        panelFiltros.setLayout(panelFiltrosLayout);
+        panelFiltrosLayout.setHorizontalGroup(
+            panelFiltrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelFiltrosLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(cbAccion, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(txtCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(txtFecha, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 180, Short.MAX_VALUE)
+                .addComponent(btnFiltrar, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnLimpiar, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        panelFiltrosLayout.setVerticalGroup(
+            panelFiltrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelFiltrosLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelFiltrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(cbAccion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtFecha, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnFiltrar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLimpiar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        tablaHistorial.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "#", "Fecha", "Acción", "Campo", "Cód.", "Componente", "Anterior", "Nuevo", "Detalle"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(tablaHistorial);
+
+        lblResumen.setText("Mostrando 0 de 0 registro(s)");
+
+        btnCerrar.setText("Cerrar");
+        btnCerrar.addActionListener(this::btnCerrarActionPerformed);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(panelFiltros, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblResumen, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnCerrar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(panelFiltros, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 310, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblResumen)
+                    .addComponent(btnCerrar))
+                .addContainerGap())
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnFiltrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFiltrarActionPerformed
+        aplicarFiltros();
+    }//GEN-LAST:event_btnFiltrarActionPerformed
+
+    private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
+        limpiarFiltros();
+    }//GEN-LAST:event_btnLimpiarActionPerformed
+
+    private void btnCerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarActionPerformed
+        this.dispose();
+    }//GEN-LAST:event_btnCerrarActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the dialog */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                MenuHistorial dialog = new MenuHistorial(new javax.swing.JFrame(), true);
+                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+                    @Override
+                    public void windowClosing(java.awt.event.WindowEvent e) {
+                        System.exit(0);
+                    }
+                });
+                dialog.setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCerrar;
+    private javax.swing.JButton btnFiltrar;
+    private javax.swing.JButton btnLimpiar;
+    private javax.swing.JComboBox<String> cbAccion;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblResumen;
+    private javax.swing.JPanel panelFiltros;
+    private javax.swing.JTable tablaHistorial;
+    private javax.swing.JTextField txtCodigo;
+    private javax.swing.JTextField txtFecha;
+    // End of variables declaration//GEN-END:variables
+}

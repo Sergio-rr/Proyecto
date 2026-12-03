@@ -93,6 +93,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
         jButton4 = new javax.swing.JButton();
+        btnHistorial = new javax.swing.JButton();
         btnBuscar = new javax.swing.JButton();
         rbBCodigo = new javax.swing.JRadioButton();
         btnSalir = new javax.swing.JButton();
@@ -165,6 +166,9 @@ public class MenuPrincipal extends javax.swing.JFrame {
         jButton4.setText("MOVIMIENTOS / ALERTAS DE STOCK");
         jButton4.addActionListener(this::jButton4ActionPerformed);
 
+        btnHistorial.setText("HISTORIAL");
+        btnHistorial.addActionListener(this::btnHistorialActionPerformed);
+
         btnBuscar.setText("BUSCAR");
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
 
@@ -217,9 +221,11 @@ public class MenuPrincipal extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(btnEliminar)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 257, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 257, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnHistorial))
                             .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(112, Short.MAX_VALUE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
@@ -261,7 +267,8 @@ public class MenuPrincipal extends javax.swing.JFrame {
                     .addComponent(btnInsertar)
                     .addComponent(btnModificar)
                     .addComponent(btnEliminar)
-                    .addComponent(jButton4))
+                    .addComponent(jButton4)
+                    .addComponent(btnHistorial))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 271, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -426,6 +433,16 @@ public class MenuPrincipal extends javax.swing.JFrame {
         rbCodigo.setSelected(true);
     }//GEN-LAST:event_jButton4ActionPerformed
 
+    private void btnHistorialActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistorialActionPerformed
+        MenuHistorial menuH = new MenuHistorial(this, true);
+        menuH.setInventario(this.inventario);
+        int fila = jTable1.getSelectedRow();
+        if (fila != -1) {
+            menuH.setCodigoInicial(Integer.parseInt(jTable1.getValueAt(fila, 0).toString()));
+        }
+        menuH.setVisible(true);
+    }//GEN-LAST:event_btnHistorialActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -454,6 +471,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscar;
     private javax.swing.JButton btnEliminar;
+    private javax.swing.JButton btnHistorial;
     private javax.swing.JButton btnInsertar;
     private javax.swing.JButton btnLimpiarBusqueda;
     private javax.swing.JButton btnModificar;

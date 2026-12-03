@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class GestorArchivos {
@@ -73,6 +74,7 @@ public class GestorArchivos {
 
 
     private static final String ARCHIVO_HISTORIAL = "historial.csv";
+    private static final DateTimeFormatter FORMATO_FECHA_ANTIGUO = DateTimeFormatter.ofPattern("d/M/yyyy");
 
     // Método para registrar cada evento en el historial
     public static void registrarHistorial(String accion, String campoAfectado, int codComp, String nomComp, String valorAnterior, String valorNuevo, String detalle) {
@@ -84,10 +86,10 @@ public class GestorArchivos {
 
             // Si el archivo es nuevo, creamos primero la cabecera completa de 8 columnas
             if (!existe || archivo.length() == 0) {
-                pw.println("FECHA_HORA;ACCION;CAMPO_AFECTADO;COD_COMP;NOMBRE_COMP;VALOR_ANTERIOR;VALOR_NUEVO;DETALLE");
+                pw.println("FECHA;ACCION;CAMPO_AFECTADO;COD_COMP;NOMBRE_COMP;VALOR_ANTERIOR;VALOR_NUEVO;DETALLE");
             }
 
-            String fechaActual = LocalDateTime.now().format(FORMATO_FECHA);
+            String fechaActual = LocalDate.now().format(FORMATO_FECHA);
             
             pw.println(fechaActual + ";" + 
                     accion + ";" + 
@@ -100,6 +102,59 @@ public class GestorArchivos {
 
         } catch (Exception e) {
             System.out.println("Error al escribir en el historial: " + e.getMessage());
+        }
+    }
+
+    // Método para leer todos los registros del historial como objetos Historial
+    public static ArrayList<Historial> cargarHistorial() {
+        ArrayList<Historial> lista = new ArrayList<>();
+        File archivo = new File(ARCHIVO_HISTORIAL);
+
+        if (!archivo.exists()) {
+            return lista;
+        }
+
+        int id = 1;
+        try (Scanner lector = new Scanner(archivo, StandardCharsets.UTF_8)) {
+            while (lector.hasNextLine()) {
+                String linea = lector.nextLine().trim();
+                if (linea.isEmpty()) continue;
+
+                // Omitir cabecera (FECHA;... o FECHA_HORA;...)
+                if (linea.toUpperCase().startsWith("FECHA;") || linea.toUpperCase().startsWith("FECHA_HORA;")) {
+                    continue;
+                }
+
+                String[] datos = linea.split(";", -1);
+                if (datos.length >= 8) {
+                    try {
+                        LocalDate fecha = parsearFechaHistorial(datos[0].trim());
+                        String accion = datos[1].trim();
+                        String campoAfectado = datos[2].trim();
+                        int codComp = Integer.parseInt(datos[3].trim());
+                        String nomComp = datos[4].trim();
+                        String valorAnterior = datos[5].trim();
+                        String valorNuevo = datos[6].trim();
+                        String detalle = datos[7].trim();
+
+                        lista.add(new Historial(id++, fecha, accion, campoAfectado, codComp, nomComp, valorAnterior, valorNuevo, detalle));
+                    } catch (Exception ex) {
+                        System.out.println("Línea de historial omitida por formato inválido: " + linea);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error al cargar el historial: " + e.getMessage());
+        }
+
+        return lista;
+    }
+
+    private static LocalDate parsearFechaHistorial(String textoFecha) {
+        try {
+            return LocalDate.parse(textoFecha, FORMATO_FECHA);
+        } catch (Exception e) {
+            return LocalDate.parse(textoFecha, FORMATO_FECHA_ANTIGUO);
         }
     }
     

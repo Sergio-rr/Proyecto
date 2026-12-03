@@ -1,4 +1,5 @@
 package clases;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -422,6 +423,34 @@ public class Inventario {
         return c.getCantidad();
     }
 
+
+    // ===================== HISTORIAL DE MOVIMIENTOS Y CAMBIOS =====================
+    public ArrayList<Historial> obtenerHistorial() {
+        return GestorArchivos.cargarHistorial();
+    }
+
+    // Filtra el historial por acción ("Todas" o null = sin filtro), código (null = sin filtro)
+    // y fecha exacta (null = sin filtro). Devuelve los registros del más reciente al más antiguo.
+    public ArrayList<Historial> filtrarHistorial(String accion, Integer codigo, LocalDate fecha) {
+        ArrayList<Historial> todos = GestorArchivos.cargarHistorial();
+        ArrayList<Historial> filtrados = new ArrayList<>();
+
+        for (int i = todos.size() - 1; i >= 0; i--) {
+            Historial h = todos.get(i);
+            if (accion != null && !accion.trim().isEmpty() && !accion.equalsIgnoreCase("Todas")
+                    && !h.getAccion().equalsIgnoreCase(accion.trim())) {
+                continue;
+            }
+            if (codigo != null && h.getCodigoComponente() != codigo) {
+                continue;
+            }
+            if (fecha != null && (h.getFecha() == null || !h.getFecha().equals(fecha))) {
+                continue;
+            }
+            filtrados.add(h);
+        }
+        return filtrados;
+    }
 
     public ArrayList<Componentes> getComponentes() {
         return componentes;
