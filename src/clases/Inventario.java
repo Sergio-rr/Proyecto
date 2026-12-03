@@ -134,6 +134,10 @@ public class Inventario {
     // Modifica un componente validando los datos y registrando en el historial cada campo que cambió.
     // Lanza IllegalArgumentException si algún dato es inválido. Retorna true si hubo cambios.
     public boolean modificarComponente(int codigo, String nombre, int cantidad, double precio, String categoria) {
+        return modificarComponente(codigo, nombre, cantidad, precio, categoria, false);
+    }
+
+    public boolean modificarComponente(int codigo, String nombre, int cantidad, double precio, String categoria, boolean esNuevaCategoria) {
         Componentes c = buscar(codigo);
         if (c == null) {throw new IllegalArgumentException("No se encontró un componente con el código: " + codigo);}
         if (nombre == null || nombre.trim().isEmpty()) {throw new IllegalArgumentException("El nombre del componente no puede estar vacío.");}
@@ -146,12 +150,21 @@ public class Inventario {
         if (categoria == null || categoria.trim().isEmpty()) {throw new IllegalArgumentException("La categoría no puede estar vacía.");}
         categoria = categoria.trim();
 
-        // Si la categoría ya existe se usa su nombre registrado; si no, se crea
-        String catFinal = categoria;
-        for (String ca : categorias) {
-            if (ca.equalsIgnoreCase(categoria)) {catFinal = ca;}
+        String catFinal;
+        if (esNuevaCategoria) {
+            NueCat(categoria); // Lanza IllegalArgumentException si la categoría ya existe
+            catFinal = categoria;
+        } else {
+            String catRegistrada = null;
+            for (String ca : categorias) {
+                if (ca.equalsIgnoreCase(categoria)) {
+                    catRegistrada = ca;
+                    break;
+                }
+            }
+            if (catRegistrada == null) {throw new IllegalArgumentException("La categoría '" + categoria + "' no existe.");}
+            catFinal = catRegistrada;
         }
-        if (!BuscarCat(catFinal)) {NueCat(catFinal);}
 
         boolean cambio = false;
 

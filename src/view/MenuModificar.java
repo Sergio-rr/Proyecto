@@ -131,15 +131,17 @@ public class MenuModificar extends javax.swing.JDialog {
             double precio = Double.parseDouble(txtPrecio.getText().trim());
 
             String catSeleccionada = cbCategoria.getSelectedItem().toString();
+            boolean esNuevaCategoria = false;
             if (catSeleccionada.equals("--Nueva categoria--")) {
                 String nuevaCat = JOptionPane.showInputDialog(this, "Ingrese el nombre de la nueva categoría:");
                 if (nuevaCat == null || nuevaCat.trim().isEmpty()) {
                     return;
                 }
                 catSeleccionada = nuevaCat.trim();
+                esNuevaCategoria = true;
             }
 
-            boolean huboCambios = inv.modificarComponente(componente.getCodigo(), nombre, cantidad, precio, catSeleccionada);
+            boolean huboCambios = inv.modificarComponente(componente.getCodigo(), nombre, cantidad, precio, catSeleccionada, esNuevaCategoria);
 
             if (huboCambios) {
                 JOptionPane.showMessageDialog(this, "Componente modificado correctamente.");
