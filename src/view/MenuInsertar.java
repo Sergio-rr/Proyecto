@@ -117,18 +117,18 @@ public class MenuInsertar extends javax.swing.JDialog {
             double precio = Double.parseDouble(txtPrecio.getText().trim());
 
             String catSeleccionada = cbCategoria.getSelectedItem().toString();// Gestion de la categoría seleccionada
+            boolean esNuevaCategoria = false;
 
             if (catSeleccionada.equals("--Nueva categoria--")) {
                 String nuevaCat = JOptionPane.showInputDialog(this, "Ingrese el nombre de la nueva categoría:");
-                if (nuevaCat != null && !nuevaCat.trim().isEmpty()) {
-                    inv.NueCat(nuevaCat.trim()); // Agrega la categoría a la lista del inventario
-                    catSeleccionada = nuevaCat.trim();
-                } else {
+                if (nuevaCat == null || nuevaCat.trim().isEmpty()) {
                     return; // Si cancela o deja vacío, se detiene el proceso
                 }
+                catSeleccionada = nuevaCat.trim();
+                esNuevaCategoria = true;
             }
 
-            inv.insertar(codigo, nombre, cantidad, precio, catSeleccionada);
+            inv.insertar(codigo, nombre, cantidad, precio, catSeleccionada, esNuevaCategoria);
             JOptionPane.showMessageDialog(this, "Componente registrado correctamente.");
 
             this.dispose();// Se cierra la ventana de inserción

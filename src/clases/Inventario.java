@@ -27,16 +27,39 @@ public class Inventario {
     }
     
     public void insertar(int cod, String nom, int cant, double precio, String cat){
-       // Validamos si el nombre está compuesto únicamente por números
+        insertar(cod, nom, cant, precio, cat, false);
+    }
+
+    public void insertar(int cod, String nom, int cant, double precio, String cat, boolean esNuevaCategoria){
+       // Validamos todos los campos antes de crear la categoría o registrar el componente
         if (cod <= 0) {throw new IllegalArgumentException("El código debe ser un número entero positivo.");}
         if (cant < 0) {throw new IllegalArgumentException("La cantidad no puede ser un valor negativo.");} 
-        if (precio < 0) {throw new IllegalArgumentException("El precio no puede ser un valor negativo.");}
+        if (!Double.isFinite(precio) || precio <= 0) {throw new IllegalArgumentException("El precio debe ser un valor mayor que 0.");}
         if (nom == null || nom.trim().isEmpty()) {throw new IllegalArgumentException("El nombre del componente no puede estar vacío.");}
+        nom = nom.trim();
         if (buscar(cod) != null) {throw new IllegalArgumentException("Ya existe un componente registrado con el código: " + cod);}
         if (buscar(nom) != null) {throw new IllegalArgumentException("Ya existe un componente registrado con el nombre: '" + nom + "'");}
         if (nom.matches("^\\d+$")) {throw new IllegalArgumentException("El nombre no puede estar compuesto unicamente por números.");}
+        if (cat == null || cat.trim().isEmpty()) {throw new IllegalArgumentException("La categoría no puede estar vacía.");}
+        cat = cat.trim();
+
+        String catFinal;
+        if (esNuevaCategoria) {
+            NueCat(cat); // Solo se crea si todas las validaciones previas pasaron; rechaza si ya existe
+            catFinal = cat;
+        } else {
+            String catRegistrada = null;
+            for (String ca : categorias) {
+                if (ca.equalsIgnoreCase(cat)) {
+                    catRegistrada = ca;
+                    break;
+                }
+            }
+            if (catRegistrada == null) {throw new IllegalArgumentException("La categoría '" + cat + "' no existe.");}
+            catFinal = catRegistrada;
+        }
         
-        componentes.add(new Componentes(nom, cod, cant, precio, cat));
+        componentes.add(new Componentes(nom, cod, cant, precio, catFinal));
         GestorArchivos.guardarEnArchivo(this); 
         GestorArchivos.registrarHistorial("INSERTAR", "N/A", cod, nom, "N/A", String.valueOf(cant), "Registro inicial de producto");
     }
@@ -146,7 +169,7 @@ public class Inventario {
         Componentes otro = buscar(nombre);
         if (otro != null && otro != c) {throw new IllegalArgumentException("Ya existe un componente registrado con el nombre: '" + nombre + "'");}
         if (cantidad < 0) {throw new IllegalArgumentException("La cantidad no puede ser un valor negativo.");}
-        if (precio < 0) {throw new IllegalArgumentException("El precio no puede ser un valor negativo.");}
+        if (!Double.isFinite(precio) || precio <= 0) {throw new IllegalArgumentException("El precio debe ser un valor mayor que 0.");}
         if (categoria == null || categoria.trim().isEmpty()) {throw new IllegalArgumentException("La categoría no puede estar vacía.");}
         categoria = categoria.trim();
 
