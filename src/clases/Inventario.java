@@ -318,6 +318,84 @@ public class Inventario {
         return asociados.size();
     }
 
+    // Valida si es posible renombrar categoriaActual a nuevoNombre.
+    // Lanza IllegalArgumentException si es inválido o choca con otra categoría.
+    // Retorna true si hay cambio real, o false si es idéntico al actual.
+    public boolean validarRenombrarCategoria(String categoriaActual, String nuevoNombre) {
+        if (categoriaActual == null || categoriaActual.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe seleccionar una categoría válida.");
+        }
+        String catBuscada = categoriaActual.trim();
+        String catRegistrada = null;
+        for (String ca : categorias) {
+            if (ca.equalsIgnoreCase(catBuscada)) {
+                catRegistrada = ca;
+                break;
+            }
+        }
+        if (catRegistrada == null) {
+            throw new IllegalArgumentException("La categoría '" + catBuscada + "' no existe.");
+        }
+        if (nuevoNombre == null || nuevoNombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nuevo nombre de la categoría no puede estar vacío.");
+        }
+        String nombreLimpio = nuevoNombre.trim();
+        if (nombreLimpio.equalsIgnoreCase("--Nueva categoria--")) {
+            throw new IllegalArgumentException("El nombre '--Nueva categoria--' está reservado por el sistema.");
+        }
+        if (nombreLimpio.contains(";")) {
+            throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");
+        }
+        for (String ca : categorias) {
+            if (!ca.equals(catRegistrada) && ca.equalsIgnoreCase(nombreLimpio)) {
+                throw new IllegalArgumentException("Ya existe una categoría registrada con el nombre '" + ca + "'.");
+            }
+        }
+        return !catRegistrada.equals(nombreLimpio);
+    }
+
+    // Renombra una categoría en el catálogo y actualiza todos los componentes que la usan.
+    // Retorna -1 si el nombre no cambió, o la cantidad de componentes actualizados (>= 0).
+    public int modificarCategoria(String categoriaActual, String nuevoNombre) {
+        if (!validarRenombrarCategoria(categoriaActual, nuevoNombre)) {
+            return -1;
+        }
+        String catBuscada = categoriaActual.trim();
+        String nombreLimpio = nuevoNombre.trim();
+
+        int idx = -1;
+        String catRegistrada = null;
+        for (int i = 0; i < categorias.size(); i++) {
+            if (categorias.get(i).equalsIgnoreCase(catBuscada)) {
+                idx = i;
+                catRegistrada = categorias.get(i);
+                break;
+            }
+        }
+
+        categorias.set(idx, nombreLimpio);
+        GestorArchivos.guardarCat(this);
+
+        ArrayList<Componentes> asociados = buscarPorCategoria(catRegistrada);
+        for (Componentes c : asociados) {
+            String anterior = c.getCategoria();
+            c.setCategoria(nombreLimpio);
+            GestorArchivos.registrarHistorial(
+                "MODIFICAR",
+                "CATEGORIA",
+                c.getCodigo(),
+                c.getNombre(),
+                anterior,
+                nombreLimpio,
+                "Renombrado de categoría '" + catRegistrada + "' a '" + nombreLimpio + "'"
+            );
+        }
+        if (!asociados.isEmpty()) {
+            GestorArchivos.guardarEnArchivo(this);
+        }
+        return asociados.size();
+    }
+
     // Registrar entrada de stock (+ Reposición)
     public boolean registrarEntrada(int codigo, int cantidadIngreso) {
         Componentes c = buscar(codigo);

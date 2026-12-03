@@ -352,22 +352,18 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_rbCantidadActionPerformed
 
     private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
-        int fila = jTable1.getSelectedRow();
-        if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un componente de la tabla para modificarlo.", "Modificar", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        int codigo = (Integer) jTable1.getValueAt(fila, 0);
-        Componentes comp = inventario.buscar(codigo);
-        if (comp == null) {
-            JOptionPane.showMessageDialog(this, "No se encontró un componente con ese código.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
         MenuModificar menuM = new MenuModificar(this, true);
-        menuM.setInventario(this.inventario, comp);
+        menuM.setInventario(this.inventario);
+        int fila = jTable1.getSelectedRow();
+        if (fila != -1) {
+            int codigo = Integer.parseInt(jTable1.getValueAt(fila, 0).toString());
+            Componentes comp = inventario.buscar(codigo);
+            if (comp != null) {
+                menuM.setComponenteInicial(comp);
+            }
+        }
         menuM.setVisible(true);
-        OrdenarTabla(1);
-        rbCodigo.setSelected(true);        // TODO add your handling code here:
+        OrdenarTabla(obtenerOpcionOrdenActual());
     }//GEN-LAST:event_btnModificarActionPerformed
 
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
