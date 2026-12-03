@@ -44,7 +44,18 @@ public class MenuPrincipal extends javax.swing.JFrame {
         btnXDefaults.put("Button.contentMargins", new java.awt.Insets(2, 6, 2, 6));
         btnLimpiarBusqueda.putClientProperty("Nimbus.Overrides", btnXDefaults);
         btnLimpiarBusqueda.putClientProperty("Nimbus.Overrides.InheritDefaults", Boolean.TRUE);
+        configurarColumnasTabla();
         pack();
+        setMinimumSize(getSize());
+    }
+
+    private void configurarColumnasTabla() {
+        jTable1.getTableHeader().setReorderingAllowed(false);
+        javax.swing.table.TableColumnModel cols = jTable1.getColumnModel();
+        int[] anchos = { 52, 195, 130, 62, 72, 82 };
+        for (int i = 0; i < anchos.length && i < cols.getColumnCount(); i++) {
+            cols.getColumn(i).setPreferredWidth(anchos[i]);
+        }
     }
 
     private int obtenerOpcionOrdenActual() {
@@ -240,8 +251,8 @@ public class MenuPrincipal extends javax.swing.JFrame {
                                 .addComponent(rbBNombre)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(rbBCategoria))
-                            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 513, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 580, Short.MAX_VALUE))
+                        .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -255,7 +266,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
                                 .addGap(19, 19, 19))
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                                 .addComponent(btnSalir)
-                                .addContainerGap())))))
+                                .addGap(15, 15, 15))))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -271,7 +282,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
                     .addComponent(btnHistorial))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 271, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 280, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -286,7 +297,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
                         .addComponent(rbPrecio)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(rbFecha)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(rbBCodigo)
@@ -297,7 +308,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
                         .addComponent(btnBuscar)
                         .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(btnLimpiarBusqueda)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(14, 14, 14))
         );
 
         pack();
