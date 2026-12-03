@@ -2,12 +2,13 @@ package clases;
 
 import java.io.File;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
-import java.io.IOException;
 
 public class GestorArchivos {
 
@@ -16,7 +17,7 @@ public class GestorArchivos {
 
     // 1. Método para GUARDAR todos los componentes en el archivo CSV
     public static void guardarEnArchivo(Inventario inventario) {
-        try (FileWriter fw = new FileWriter(NOMBRE_ARCHIVO, false);
+        try (FileWriter fw = new FileWriter(NOMBRE_ARCHIVO, StandardCharsets.UTF_8, false);
              PrintWriter pw = new PrintWriter(fw)) {
 
             for (Componentes c : inventario.getComponentes()) {
@@ -41,7 +42,7 @@ public class GestorArchivos {
             return;
         }
 
-        try (Scanner lector = new Scanner(archivo)) {
+        try (Scanner lector = new Scanner(archivo, StandardCharsets.UTF_8)) {
             while (lector.hasNextLine()) {
                 String linea = lector.nextLine().trim();
                 if (linea.isEmpty()) continue;
@@ -78,7 +79,7 @@ public class GestorArchivos {
         File archivo = new File(ARCHIVO_HISTORIAL);
         boolean existe = archivo.exists();
 
-        try (FileWriter fw = new FileWriter(archivo, true);
+        try (FileWriter fw = new FileWriter(archivo, StandardCharsets.UTF_8, true);
             PrintWriter pw = new PrintWriter(fw)) {
 
             // Si el archivo es nuevo, creamos primero la cabecera completa de 8 columnas
@@ -103,7 +104,7 @@ public class GestorArchivos {
     }
     
     public static void guardarCat(Inventario inv){//Guarda una categoria nueva  
-        try (PrintWriter pw = new PrintWriter(new FileWriter("categorias.csv"))) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("categorias.csv", StandardCharsets.UTF_8, false))) {
             for (String cat : inv.getCategoria()) {
                 pw.println(cat);
             }
@@ -115,7 +116,7 @@ public class GestorArchivos {
             if (!archivo.exists()) {
                 return; // Si aún no existe, no hace nada
             }
-            try (Scanner lector = new Scanner(archivo)) {
+            try (Scanner lector = new Scanner(archivo, StandardCharsets.UTF_8)) {
                 while (lector.hasNextLine()) {
                     String linea = lector.nextLine().trim();
                     // Si la línea no está vacía y la categoría no existe en la lista, la agregamos

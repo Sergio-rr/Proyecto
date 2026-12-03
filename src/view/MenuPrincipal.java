@@ -24,11 +24,42 @@ public class MenuPrincipal extends javax.swing.JFrame {
      */
     public MenuPrincipal() {
         initComponents();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                abrirMenuSalir();
+            }
+        });
         
         clases.GestorArchivos.cargarDesdeArchivo(inventario);// Se carga los datos guardados
         OrdenarTabla(1);//Llamamos a actualizar la tabla       
         rbCodigo.setSelected(true);//Se seleccionar el boton código al iniciar
         rbBCodigo.setSelected(true);
+        txtBuscar.addActionListener(this::btnBuscarActionPerformed);
+
+        // Mantiene el botón X compacto también en Nimbus (sin cambiar su estilo visual)
+        javax.swing.UIDefaults btnXDefaults = new javax.swing.UIDefaults();
+        btnXDefaults.put("Button.contentMargins", new java.awt.Insets(2, 6, 2, 6));
+        btnLimpiarBusqueda.putClientProperty("Nimbus.Overrides", btnXDefaults);
+        btnLimpiarBusqueda.putClientProperty("Nimbus.Overrides.InheritDefaults", Boolean.TRUE);
+        pack();
+    }
+
+    private int obtenerOpcionOrdenActual() {
+        if (rbNombre.isSelected()) return 2;
+        if (rbCategoria.isSelected()) return 3;
+        if (rbCantidad.isSelected()) return 4;
+        if (rbPrecio.isSelected()) return 5;
+        if (rbFecha.isSelected()) return 6;
+        return 1;
+    }
+
+    private void abrirMenuSalir() {
+        MenuSalir menuS = new MenuSalir(this, true);
+        menuS.setInventario(this.inventario);
+        menuS.setVisible(true);
     }
     
     // Método independiente para actualizar y poblar la JTable
@@ -68,6 +99,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
         rbBNombre = new javax.swing.JRadioButton();
         rbCodigo = new javax.swing.JRadioButton();
         txtBuscar = new javax.swing.JTextField();
+        btnLimpiarBusqueda = new javax.swing.JButton();
         rbNombre = new javax.swing.JRadioButton();
         rbBCategoria = new javax.swing.JRadioButton();
         rbCategoria = new javax.swing.JRadioButton();
@@ -149,6 +181,11 @@ public class MenuPrincipal extends javax.swing.JFrame {
         rbCodigo.setText("Codigo");
         rbCodigo.addActionListener(this::rbCodigoActionPerformed);
 
+        btnLimpiarBusqueda.setText("X");
+        btnLimpiarBusqueda.setToolTipText("Limpiar búsqueda y ver todos los componentes");
+        btnLimpiarBusqueda.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnLimpiarBusqueda.addActionListener(this::btnLimpiarBusquedaActionPerformed);
+
         buttonGroup1.add(rbNombre);
         rbNombre.setText("Nombre");
         rbNombre.addActionListener(this::rbNombreActionPerformed);
@@ -188,7 +225,9 @@ public class MenuPrincipal extends javax.swing.JFrame {
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(btnBuscar)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(2, 2, 2)
+                                .addComponent(btnLimpiarBusqueda)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(rbBCodigo)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -249,7 +288,8 @@ public class MenuPrincipal extends javax.swing.JFrame {
                         .addComponent(btnSalir))
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(btnBuscar)
-                        .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnLimpiarBusqueda)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -313,9 +353,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnModificarActionPerformed
 
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
-        MenuSalir menuS = new MenuSalir(this, true);
-        menuS.setInventario(this.inventario);
-        menuS.setVisible(true);
+        abrirMenuSalir();
     }//GEN-LAST:event_btnSalirActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
@@ -356,6 +394,12 @@ public class MenuPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Ingrese un código numérico válido.");
         }
     }//GEN-LAST:event_btnBuscarActionPerformed
+
+    private void btnLimpiarBusquedaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarBusquedaActionPerformed
+        txtBuscar.setText("");
+        OrdenarTabla(obtenerOpcionOrdenActual());
+        txtBuscar.requestFocusInWindow();
+    }//GEN-LAST:event_btnLimpiarBusquedaActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         MenuEliminar menuE = new MenuEliminar(this, true);
@@ -411,6 +455,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btnBuscar;
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnInsertar;
+    private javax.swing.JButton btnLimpiarBusqueda;
     private javax.swing.JButton btnModificar;
     private javax.swing.JButton btnSalir;
     private javax.swing.ButtonGroup buttonGroup1;

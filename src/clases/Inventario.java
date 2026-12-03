@@ -247,6 +247,9 @@ public class Inventario {
             throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío.");
         }
         nueCat = nueCat.trim();
+        if (nueCat.equalsIgnoreCase("--Nueva categoria--")) {
+            throw new IllegalArgumentException("El nombre '--Nueva categoria--' está reservado por el sistema.");
+        }
         if (nueCat.contains(";")) {
             throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");
         }
