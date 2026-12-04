@@ -1,4 +1,5 @@
 package clases;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,16 +28,41 @@ public class Inventario {
     }
     
     public void insertar(int cod, String nom, int cant, double precio, String cat){
-       // Validamos si el nombre está compuesto únicamente por números
+        insertar(cod, nom, cant, precio, cat, false);
+    }
+
+    public void insertar(int cod, String nom, int cant, double precio, String cat, boolean esNuevaCategoria){
+       // Validamos todos los campos antes de crear la categoría o registrar el componente
         if (cod <= 0) {throw new IllegalArgumentException("El código debe ser un número entero positivo.");}
         if (cant < 0) {throw new IllegalArgumentException("La cantidad no puede ser un valor negativo.");} 
-        if (precio < 0) {throw new IllegalArgumentException("El precio no puede ser un valor negativo.");}
+        if (!Double.isFinite(precio) || precio <= 0) {throw new IllegalArgumentException("El precio debe ser un valor mayor que 0.");}
         if (nom == null || nom.trim().isEmpty()) {throw new IllegalArgumentException("El nombre del componente no puede estar vacío.");}
+        nom = nom.trim();
+        if (nom.contains(";")) {throw new IllegalArgumentException("El nombre del componente no puede contener el carácter ';'.");}
         if (buscar(cod) != null) {throw new IllegalArgumentException("Ya existe un componente registrado con el código: " + cod);}
         if (buscar(nom) != null) {throw new IllegalArgumentException("Ya existe un componente registrado con el nombre: '" + nom + "'");}
         if (nom.matches("^\\d+$")) {throw new IllegalArgumentException("El nombre no puede estar compuesto unicamente por números.");}
+        if (cat == null || cat.trim().isEmpty()) {throw new IllegalArgumentException("La categoría no puede estar vacía.");}
+        cat = cat.trim();
+        if (cat.contains(";")) {throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");}
+
+        String catFinal;
+        if (esNuevaCategoria) {
+            NueCat(cat); // Solo se crea si todas las validaciones previas pasaron; rechaza si ya existe
+            catFinal = cat;
+        } else {
+            String catRegistrada = null;
+            for (String ca : categorias) {
+                if (ca.equalsIgnoreCase(cat)) {
+                    catRegistrada = ca;
+                    break;
+                }
+            }
+            if (catRegistrada == null) {throw new IllegalArgumentException("La categoría '" + cat + "' no existe.");}
+            catFinal = catRegistrada;
+        }
         
-        componentes.add(new Componentes(nom, cod, cant, precio, cat));
+        componentes.add(new Componentes(nom, cod, cant, precio, catFinal));
         GestorArchivos.guardarEnArchivo(this); 
         GestorArchivos.registrarHistorial("INSERTAR", "N/A", cod, nom, "N/A", String.valueOf(cant), "Registro inicial de producto");
     }
@@ -83,11 +109,11 @@ public class Inventario {
     }
 
     public void OrdenarNom(){
-        Collections.sort(componentes, (c1, c2) -> c1.getNombre().compareTo(c2.getNombre()));//RF-23
+        Collections.sort(componentes, (c1, c2) -> c1.getNombre().compareToIgnoreCase(c2.getNombre()));//RF-23
     }
 
     public void OrdenarCat(){
-        Collections.sort(componentes, (c1, c2) -> c1.getCategoria().compareTo(c2.getCategoria()));//RF-24
+        Collections.sort(componentes, (c1, c2) -> c1.getCategoria().compareToIgnoreCase(c2.getCategoria()));//RF-24
     }
 
     public void OrdenarStock(){
@@ -134,24 +160,39 @@ public class Inventario {
     // Modifica un componente validando los datos y registrando en el historial cada campo que cambió.
     // Lanza IllegalArgumentException si algún dato es inválido. Retorna true si hubo cambios.
     public boolean modificarComponente(int codigo, String nombre, int cantidad, double precio, String categoria) {
+        return modificarComponente(codigo, nombre, cantidad, precio, categoria, false);
+    }
+
+    public boolean modificarComponente(int codigo, String nombre, int cantidad, double precio, String categoria, boolean esNuevaCategoria) {
         Componentes c = buscar(codigo);
         if (c == null) {throw new IllegalArgumentException("No se encontró un componente con el código: " + codigo);}
         if (nombre == null || nombre.trim().isEmpty()) {throw new IllegalArgumentException("El nombre del componente no puede estar vacío.");}
         nombre = nombre.trim();
+        if (nombre.contains(";")) {throw new IllegalArgumentException("El nombre del componente no puede contener el carácter ';'.");}
         if (nombre.matches("^\\d+$")) {throw new IllegalArgumentException("El nombre no puede estar compuesto unicamente por números.");}
         Componentes otro = buscar(nombre);
         if (otro != null && otro != c) {throw new IllegalArgumentException("Ya existe un componente registrado con el nombre: '" + nombre + "'");}
         if (cantidad < 0) {throw new IllegalArgumentException("La cantidad no puede ser un valor negativo.");}
-        if (precio < 0) {throw new IllegalArgumentException("El precio no puede ser un valor negativo.");}
+        if (!Double.isFinite(precio) || precio <= 0) {throw new IllegalArgumentException("El precio debe ser un valor mayor que 0.");}
         if (categoria == null || categoria.trim().isEmpty()) {throw new IllegalArgumentException("La categoría no puede estar vacía.");}
         categoria = categoria.trim();
+        if (categoria.contains(";")) {throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");}
 
-        // Si la categoría ya existe se usa su nombre registrado; si no, se crea
-        String catFinal = categoria;
-        for (String ca : categorias) {
-            if (ca.equalsIgnoreCase(categoria)) {catFinal = ca;}
+        String catFinal;
+        if (esNuevaCategoria) {
+            NueCat(categoria); // Lanza IllegalArgumentException si la categoría ya existe
+            catFinal = categoria;
+        } else {
+            String catRegistrada = null;
+            for (String ca : categorias) {
+                if (ca.equalsIgnoreCase(categoria)) {
+                    catRegistrada = ca;
+                    break;
+                }
+            }
+            if (catRegistrada == null) {throw new IllegalArgumentException("La categoría '" + categoria + "' no existe.");}
+            catFinal = catRegistrada;
         }
-        if (!BuscarCat(catFinal)) {NueCat(catFinal);}
 
         boolean cambio = false;
 
@@ -191,8 +232,12 @@ public class Inventario {
     }
 
     public boolean BuscarCat(String cate) {//Verifica si existe o no la categoria ingresada
+        if (cate == null) {
+            return false;
+        }
+        String catBuscada = cate.trim();
         for (String ca : categorias) {
-            if (ca.equalsIgnoreCase(cate)) {
+            if (ca.equalsIgnoreCase(catBuscada)) {
                 return true;
             }      
         }
@@ -200,15 +245,155 @@ public class Inventario {
     }
     public void NueCat(String nueCat) { // Añade una nueva categoria
         if (nueCat == null || nueCat.trim().isEmpty()) {
-        throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío.");
+            throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío.");
         }
-    
+        nueCat = nueCat.trim();
+        if (nueCat.equalsIgnoreCase("--Nueva categoria--")) {
+            throw new IllegalArgumentException("El nombre '--Nueva categoria--' está reservado por el sistema.");
+        }
+        if (nueCat.contains(";")) {
+            throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");
+        }
         // Usamos tu propio método BuscarCat para evitar duplicados
         if (BuscarCat(nueCat)) {
             throw new IllegalArgumentException("La categoría '" + nueCat + "' ya existe.");
         }
-        categorias.add(nueCat.trim()); 
+        categorias.add(nueCat); 
         GestorArchivos.guardarCat(this);
+    }
+
+    public ArrayList<Object[]> listarPorCategoria(String categoria) {
+        ArrayList<Object[]> filas = new ArrayList<>();
+        for (Componentes c : buscarPorCategoria(categoria)) {
+            filas.add(info(c));
+        }
+        return filas;
+    }
+
+    // Elimina una categoría del catálogo. Si eliminarComponentes es true, también elimina los componentes asociados.
+    // Retorna la cantidad de componentes eliminados junto con la categoría.
+    public int eliminarCategoria(String categoria, boolean eliminarComponentes) {
+        if (categoria == null || categoria.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe seleccionar una categoría válida.");
+        }
+        String catBuscada = categoria.trim();
+
+        String catRegistrada = null;
+        for (String ca : categorias) {
+            if (ca.equalsIgnoreCase(catBuscada)) {
+                catRegistrada = ca;
+                break;
+            }
+        }
+        if (catRegistrada == null) {
+            throw new IllegalArgumentException("La categoría '" + catBuscada + "' no existe.");
+        }
+        if (categorias.size() <= 1) {
+            throw new IllegalArgumentException("No se puede eliminar la última categoría del sistema.");
+        }
+
+        ArrayList<Componentes> asociados = buscarPorCategoria(catRegistrada);
+        if (!asociados.isEmpty() && !eliminarComponentes) {
+            throw new IllegalArgumentException("La categoría '" + catRegistrada + "' está siendo usada por " + asociados.size() + " componente(s).");
+        }
+
+        for (Componentes c : asociados) {
+            componentes.remove(c);
+            GestorArchivos.registrarHistorial(
+                "ELIMINAR",
+                "N/A",
+                c.getCodigo(),
+                c.getNombre(),
+                String.valueOf(c.getCantidad()),
+                "0",
+                "Producto eliminado junto con la categoría '" + catRegistrada + "'"
+            );
+        }
+        if (!asociados.isEmpty()) {
+            GestorArchivos.guardarEnArchivo(this);
+        }
+
+        categorias.remove(catRegistrada);
+        GestorArchivos.guardarCat(this);
+        return asociados.size();
+    }
+
+    // Valida si es posible renombrar categoriaActual a nuevoNombre.
+    // Lanza IllegalArgumentException si es inválido o choca con otra categoría.
+    // Retorna true si hay cambio real, o false si es idéntico al actual.
+    public boolean validarRenombrarCategoria(String categoriaActual, String nuevoNombre) {
+        if (categoriaActual == null || categoriaActual.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe seleccionar una categoría válida.");
+        }
+        String catBuscada = categoriaActual.trim();
+        String catRegistrada = null;
+        for (String ca : categorias) {
+            if (ca.equalsIgnoreCase(catBuscada)) {
+                catRegistrada = ca;
+                break;
+            }
+        }
+        if (catRegistrada == null) {
+            throw new IllegalArgumentException("La categoría '" + catBuscada + "' no existe.");
+        }
+        if (nuevoNombre == null || nuevoNombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nuevo nombre de la categoría no puede estar vacío.");
+        }
+        String nombreLimpio = nuevoNombre.trim();
+        if (nombreLimpio.equalsIgnoreCase("--Nueva categoria--")) {
+            throw new IllegalArgumentException("El nombre '--Nueva categoria--' está reservado por el sistema.");
+        }
+        if (nombreLimpio.contains(";")) {
+            throw new IllegalArgumentException("La categoría no puede contener el carácter ';'.");
+        }
+        for (String ca : categorias) {
+            if (!ca.equals(catRegistrada) && ca.equalsIgnoreCase(nombreLimpio)) {
+                throw new IllegalArgumentException("Ya existe una categoría registrada con el nombre '" + ca + "'.");
+            }
+        }
+        return !catRegistrada.equals(nombreLimpio);
+    }
+
+    // Renombra una categoría en el catálogo y actualiza todos los componentes que la usan.
+    // Retorna -1 si el nombre no cambió, o la cantidad de componentes actualizados (>= 0).
+    public int modificarCategoria(String categoriaActual, String nuevoNombre) {
+        if (!validarRenombrarCategoria(categoriaActual, nuevoNombre)) {
+            return -1;
+        }
+        String catBuscada = categoriaActual.trim();
+        String nombreLimpio = nuevoNombre.trim();
+
+        int idx = -1;
+        String catRegistrada = null;
+        for (int i = 0; i < categorias.size(); i++) {
+            if (categorias.get(i).equalsIgnoreCase(catBuscada)) {
+                idx = i;
+                catRegistrada = categorias.get(i);
+                break;
+            }
+        }
+
+        categorias.set(idx, nombreLimpio);
+        GestorArchivos.guardarCat(this);
+
+        ArrayList<Componentes> asociados = buscarPorCategoria(catRegistrada);
+        for (Componentes c : asociados) {
+            String anterior = c.getCategoria();
+            c.setCategoria(nombreLimpio);
+            GestorArchivos.registrarHistorial(
+                "MODIFICAR",
+                "CATEGORIA",
+                c.getCodigo(),
+                c.getNombre(),
+                anterior,
+                nombreLimpio,
+                "Renombrado de categoría '" + catRegistrada + "' a '" + nombreLimpio + "'"
+            );
+        }
+        if (!asociados.isEmpty()) {
+            GestorArchivos.guardarEnArchivo(this);
+        }
+        return asociados.size();
     }
 
     // Registrar entrada de stock (+ Reposición)
@@ -241,9 +426,12 @@ public class Inventario {
     }
 
     // Registrar salida de stock (- Venta / Despacho)
-    // Retorna -2 si la salida supera el stock actual, o el nuevo stock
+    // Retorna -1 si el componente no existe, -2 si la salida supera el stock actual, o el nuevo stock
     public int registrarSalida(int codigo, int cantidadSalida) {
         Componentes c = buscar(codigo);
+        if (c == null) {
+            return -1; // Componente no encontrado
+        }
 
         if (cantidadSalida > c.getCantidad()) {
             return -2; // Stock insuficiente
@@ -272,31 +460,7 @@ public class Inventario {
         return c.getCantidad(); // Retorna el nuevo stock
     }
 
-    // Generar reporte de componentes en estado crítico (Stock <= 5)
-    public void reporteStockMinimo() {
-        System.out.println("**************************************************");
-        System.out.println("       REPORTE DE COMPONENTES CON STOCK MÍNIMO    ");
-        System.out.println("**************************************************");
-        
-        int contador = 0;
-        for (Componentes c : componentes) {
-            if (c.getCantidad() <= 5) {
-                System.out.println("Código: " + c.getCodigo() + " | Componente: " + c.getNombre() + " | Stock Actual: " + c.getCantidad());
-                contador++;
-            }
-        }
-        
-        if (contador == 0) {
-            System.out.println(" No hay componentes con stock crítico (≤ 5 unidades).");
-        } else {
-            System.out.println("--------------------------------------------------");
-            System.out.println("Total de productos en estado crítico: " + contador);
-        }
-        System.out.println("**************************************************");
-    }
-
-    // Método getter para permitir al GestorArchivos acceder a la lista
-        // ===================== ALERTAS DE STOCK Y MOVIMIENTOS (GUI) =====================
+    // ===================== ALERTAS DE STOCK Y MOVIMIENTOS (GUI) =====================
     public static final int STOCK_CRITICO = 5; // Umbral de stock crítico (<= 5 unidades)
 
     public boolean esStockCritico(Componentes c) {
@@ -337,6 +501,34 @@ public class Inventario {
         return c.getCantidad();
     }
 
+
+    // ===================== HISTORIAL DE MOVIMIENTOS Y CAMBIOS =====================
+    public ArrayList<Historial> obtenerHistorial() {
+        return GestorArchivos.cargarHistorial();
+    }
+
+    // Filtra el historial por acción ("Todas" o null = sin filtro), código (null = sin filtro)
+    // y fecha exacta (null = sin filtro). Devuelve los registros del más reciente al más antiguo.
+    public ArrayList<Historial> filtrarHistorial(String accion, Integer codigo, LocalDate fecha) {
+        ArrayList<Historial> todos = GestorArchivos.cargarHistorial();
+        ArrayList<Historial> filtrados = new ArrayList<>();
+
+        for (int i = todos.size() - 1; i >= 0; i--) {
+            Historial h = todos.get(i);
+            if (accion != null && !accion.trim().isEmpty() && !accion.equalsIgnoreCase("Todas")
+                    && !h.getAccion().equalsIgnoreCase(accion.trim())) {
+                continue;
+            }
+            if (codigo != null && h.getCodigoComponente() != codigo) {
+                continue;
+            }
+            if (fecha != null && (h.getFecha() == null || !h.getFecha().equals(fecha))) {
+                continue;
+            }
+            filtrados.add(h);
+        }
+        return filtrados;
+    }
 
     public ArrayList<Componentes> getComponentes() {
         return componentes;

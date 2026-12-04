@@ -24,11 +24,53 @@ public class MenuPrincipal extends javax.swing.JFrame {
      */
     public MenuPrincipal() {
         initComponents();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                abrirMenuSalir();
+            }
+        });
         
         clases.GestorArchivos.cargarDesdeArchivo(inventario);// Se carga los datos guardados
         OrdenarTabla(1);//Llamamos a actualizar la tabla       
         rbCodigo.setSelected(true);//Se seleccionar el boton código al iniciar
         rbBCodigo.setSelected(true);
+        txtBuscar.addActionListener(this::btnBuscarActionPerformed);
+
+        // Mantiene el botón X compacto también en Nimbus (sin cambiar su estilo visual)
+        javax.swing.UIDefaults btnXDefaults = new javax.swing.UIDefaults();
+        btnXDefaults.put("Button.contentMargins", new java.awt.Insets(2, 6, 2, 6));
+        btnLimpiarBusqueda.putClientProperty("Nimbus.Overrides", btnXDefaults);
+        btnLimpiarBusqueda.putClientProperty("Nimbus.Overrides.InheritDefaults", Boolean.TRUE);
+        configurarColumnasTabla();
+        pack();
+        setMinimumSize(getSize());
+    }
+
+    private void configurarColumnasTabla() {
+        jTable1.getTableHeader().setReorderingAllowed(false);
+        javax.swing.table.TableColumnModel cols = jTable1.getColumnModel();
+        int[] anchos = { 52, 195, 130, 62, 72, 82 };
+        for (int i = 0; i < anchos.length && i < cols.getColumnCount(); i++) {
+            cols.getColumn(i).setPreferredWidth(anchos[i]);
+        }
+    }
+
+    private int obtenerOpcionOrdenActual() {
+        if (rbNombre.isSelected()) return 2;
+        if (rbCategoria.isSelected()) return 3;
+        if (rbCantidad.isSelected()) return 4;
+        if (rbPrecio.isSelected()) return 5;
+        if (rbFecha.isSelected()) return 6;
+        return 1;
+    }
+
+    private void abrirMenuSalir() {
+        MenuSalir menuS = new MenuSalir(this, true);
+        menuS.setInventario(this.inventario);
+        menuS.setVisible(true);
     }
     
     // Método independiente para actualizar y poblar la JTable
@@ -62,12 +104,14 @@ public class MenuPrincipal extends javax.swing.JFrame {
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
         jButton4 = new javax.swing.JButton();
+        btnHistorial = new javax.swing.JButton();
         btnBuscar = new javax.swing.JButton();
         rbBCodigo = new javax.swing.JRadioButton();
         btnSalir = new javax.swing.JButton();
         rbBNombre = new javax.swing.JRadioButton();
         rbCodigo = new javax.swing.JRadioButton();
         txtBuscar = new javax.swing.JTextField();
+        btnLimpiarBusqueda = new javax.swing.JButton();
         rbNombre = new javax.swing.JRadioButton();
         rbBCategoria = new javax.swing.JRadioButton();
         rbCategoria = new javax.swing.JRadioButton();
@@ -133,6 +177,9 @@ public class MenuPrincipal extends javax.swing.JFrame {
         jButton4.setText("MOVIMIENTOS / ALERTAS DE STOCK");
         jButton4.addActionListener(this::jButton4ActionPerformed);
 
+        btnHistorial.setText("HISTORIAL");
+        btnHistorial.addActionListener(this::btnHistorialActionPerformed);
+
         btnBuscar.setText("BUSCAR");
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
 
@@ -148,6 +195,11 @@ public class MenuPrincipal extends javax.swing.JFrame {
         buttonGroup1.add(rbCodigo);
         rbCodigo.setText("Codigo");
         rbCodigo.addActionListener(this::rbCodigoActionPerformed);
+
+        btnLimpiarBusqueda.setText("X");
+        btnLimpiarBusqueda.setToolTipText("Limpiar búsqueda y ver todos los componentes");
+        btnLimpiarBusqueda.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnLimpiarBusqueda.addActionListener(this::btnLimpiarBusquedaActionPerformed);
 
         buttonGroup1.add(rbNombre);
         rbNombre.setText("Nombre");
@@ -180,23 +232,27 @@ public class MenuPrincipal extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(btnEliminar)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 257, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 257, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnHistorial))
                             .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(112, Short.MAX_VALUE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(btnBuscar)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(2, 2, 2)
+                                .addComponent(btnLimpiarBusqueda)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(rbBCodigo)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(rbBNombre)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(rbBCategoria))
-                            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 513, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 580, Short.MAX_VALUE))
+                        .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -210,7 +266,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
                                 .addGap(19, 19, 19))
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                                 .addComponent(btnSalir)
-                                .addContainerGap())))))
+                                .addGap(15, 15, 15))))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -222,10 +278,11 @@ public class MenuPrincipal extends javax.swing.JFrame {
                     .addComponent(btnInsertar)
                     .addComponent(btnModificar)
                     .addComponent(btnEliminar)
-                    .addComponent(jButton4))
+                    .addComponent(jButton4)
+                    .addComponent(btnHistorial))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 271, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 280, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -240,7 +297,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
                         .addComponent(rbPrecio)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(rbFecha)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(rbBCodigo)
@@ -249,8 +306,9 @@ public class MenuPrincipal extends javax.swing.JFrame {
                         .addComponent(btnSalir))
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(btnBuscar)
-                        .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnLimpiarBusqueda)))
+                .addGap(14, 14, 14))
         );
 
         pack();
@@ -294,80 +352,79 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_rbCantidadActionPerformed
 
     private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
-        int fila = jTable1.getSelectedRow();
-        if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un componente de la tabla para modificarlo.", "Modificar", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        int codigo = (Integer) jTable1.getValueAt(fila, 0);
-        Componentes comp = inventario.buscar(codigo);
-        if (comp == null) {
-            JOptionPane.showMessageDialog(this, "No se encontró un componente con ese código.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
         MenuModificar menuM = new MenuModificar(this, true);
-        menuM.setInventario(this.inventario, comp);
+        menuM.setInventario(this.inventario);
+        int fila = jTable1.getSelectedRow();
+        if (fila != -1) {
+            int codigo = Integer.parseInt(jTable1.getValueAt(fila, 0).toString());
+            Componentes comp = inventario.buscar(codigo);
+            if (comp != null) {
+                menuM.setComponenteInicial(comp);
+            }
+        }
         menuM.setVisible(true);
-        OrdenarTabla(1);
-        rbCodigo.setSelected(true);        // TODO add your handling code here:
+        OrdenarTabla(obtenerOpcionOrdenActual());
     }//GEN-LAST:event_btnModificarActionPerformed
 
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
-        MenuSalir menuS = new MenuSalir(this, true);
-        menuS.setInventario(this.inventario);
-        menuS.setVisible(true);
+        abrirMenuSalir();
     }//GEN-LAST:event_btnSalirActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        // TODO add your handling code here:
-        try{
-            DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) jTable1.getModel();//Se obtiene el modelo de la tabla
-            modelo.setRowCount(0);//Se limpia las filas viejas
-        
-            if (txtBuscar.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese un dato para buscar.");
+        String texto = txtBuscar.getText().trim();
+        if (texto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese un dato para buscar.");
+            return;
+        }
+
+        try {
+            ArrayList<Componentes> resultados = new ArrayList<>();
+
+            if (rbBCodigo.isSelected()) {
+                Componentes c = inventario.buscar(Integer.parseInt(texto));
+                if (c != null) {
+                    resultados.add(c);
+                }
+            } else if (rbBNombre.isSelected()) {
+                Componentes c = inventario.buscar(texto);
+                if (c != null) {
+                    resultados.add(c);
+                }
+            } else if (rbBCategoria.isSelected()) {
+                resultados.addAll(inventario.buscarPorCategoria(texto));
+            }
+
+            if (resultados.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No se encontraron componentes.");
                 return;
             }
-            
-            Componentes c = null;
-        
-            if (rbBCodigo.isSelected()){c = inventario.buscar(Integer.parseInt(txtBuscar.getText()));}
 
-            else if (rbBNombre.isSelected()){c = inventario.buscar(txtBuscar.getText());}
-
-            else if (rbBCategoria.isSelected()){
-                ArrayList<Componentes> encontrados = inventario.buscarPorCategoria(txtBuscar.getText());
-
-                for (Componentes comp : encontrados) {
-                    modelo.addRow(inventario.info(comp));
-                }
+            DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) jTable1.getModel();
+            modelo.setRowCount(0);
+            for (Componentes comp : resultados) {
+                modelo.addRow(inventario.info(comp));
             }
-            if (c != null){modelo.addRow(inventario.info(c));
-            }
-            if (modelo.getRowCount() == 0) {JOptionPane.showMessageDialog(this, "No se encontraron componentes.");}  
-            
-        }catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Ingrese un código numérico válido.");
         }
     }//GEN-LAST:event_btnBuscarActionPerformed
 
+    private void btnLimpiarBusquedaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarBusquedaActionPerformed
+        txtBuscar.setText("");
+        OrdenarTabla(obtenerOpcionOrdenActual());
+        txtBuscar.requestFocusInWindow();
+    }//GEN-LAST:event_btnLimpiarBusquedaActionPerformed
+
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-        // TODO add your handling code here:
+        MenuEliminar menuE = new MenuEliminar(this, true);
+        menuE.setInventario(this.inventario);
         int fila = jTable1.getSelectedRow();
-        if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un componente de la tabla para eliminarlo.", "Eliminar", JOptionPane.WARNING_MESSAGE);
-            return;
+        if (fila != -1) {
+            menuE.setCodigoInicial(Integer.parseInt(jTable1.getValueAt(fila, 0).toString()));
         }
-        int confirmar = JOptionPane.showConfirmDialog(this,"¿Está seguro de eliminar este componente?","Confirmar eliminación", JOptionPane.YES_NO_OPTION);
-        if (confirmar == JOptionPane.YES_OPTION){
-            int codigo = Integer.parseInt(jTable1.getValueAt(fila, 0).toString());
-            Componentes c = inventario.buscar(codigo);
-            if (c != null) {
-                inventario.eliminar(c);
-                OrdenarTabla(1);
-                JOptionPane.showMessageDialog(this,"Componente eliminado correctamente.");
-            }
-        }
+        menuE.setVisible(true);
+        OrdenarTabla(1);
+        rbCodigo.setSelected(true);
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
@@ -382,6 +439,16 @@ public class MenuPrincipal extends javax.swing.JFrame {
         OrdenarTabla(1);// Actualizar la tabla principal al cerrar
         rbCodigo.setSelected(true);
     }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void btnHistorialActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistorialActionPerformed
+        MenuHistorial menuH = new MenuHistorial(this, true);
+        menuH.setInventario(this.inventario);
+        int fila = jTable1.getSelectedRow();
+        if (fila != -1) {
+            menuH.setCodigoInicial(Integer.parseInt(jTable1.getValueAt(fila, 0).toString()));
+        }
+        menuH.setVisible(true);
+    }//GEN-LAST:event_btnHistorialActionPerformed
 
     /**
      * @param args the command line arguments
@@ -411,7 +478,9 @@ public class MenuPrincipal extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscar;
     private javax.swing.JButton btnEliminar;
+    private javax.swing.JButton btnHistorial;
     private javax.swing.JButton btnInsertar;
+    private javax.swing.JButton btnLimpiarBusqueda;
     private javax.swing.JButton btnModificar;
     private javax.swing.JButton btnSalir;
     private javax.swing.ButtonGroup buttonGroup1;

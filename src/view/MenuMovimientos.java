@@ -37,6 +37,7 @@ public class MenuMovimientos extends javax.swing.JDialog {
 
     colorNormal = lblStock.getForeground();
     modelo = (DefaultTableModel) tablaAlertas.getModel();
+    tablaAlertas.setDefaultEditor(Object.class, null); // Tabla de solo lectura (sin edición con doble clic)
 
     lblBanner.setVisible(false);
 
